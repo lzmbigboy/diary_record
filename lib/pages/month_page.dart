@@ -1,39 +1,72 @@
 import 'package:flutter/material.dart';
+import '../models/year_model.dart';
+import '../models/month_model.dart';
+import 'day_page.dart';
 
-class MonthPage extends StatelessWidget {
-  const MonthPage({super.key});
+class MonthPage extends StatefulWidget {
+  final YearModel year;
+
+  const MonthPage({super.key, required this.year});
+
+  @override
+  State<MonthPage> createState() => _MonthPageState();
+}
+
+class _MonthPageState extends State<MonthPage> {
+  final List<MonthModel> months =
+      List.generate(12, (i) => MonthModel(month: i + 1));
 
   @override
   Widget build(BuildContext context) {
-    final DateTime month = ModalRoute.of(context)!.settings.arguments as DateTime;
-
     return Scaffold(
-      appBar: AppBar(title: Text("${month.year} 年 ${month.month} 月")),
-      body: GridView.builder(
+      appBar: AppBar(title: Text("${widget.year.year} 年")),
+      body: Padding(
         padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7, // 7天视图
-        ),
-        itemCount: DateTime(month.year, month.month + 1, 0).day,
-        itemBuilder: (context, index) {
-          int day = index + 1;
+        child: Column(
+          children: [
+            TextField(
+              decoration: const InputDecoration(
+                labelText: "可改：用户的年总结",
+              ),
+              onChanged: (v) => widget.year.summary = v,
+            ),
+            const SizedBox(height: 20),
 
-          return GestureDetector(
-            onTap: () {
-              Navigator.pushNamed(
-                context,
-                "/day",
-                arguments: DateTime(month.year, month.month, day),
-              );
-            },
-            child: Card(
-              elevation: 1,
-              child: Center(
-                child: Text("$day"),
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 3,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                children: months.map((m) {
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => DayPage(
+                            year: widget.year.year,
+                            month: m,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        "${m.month}月",
+                        style: const TextStyle(fontSize: 20),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
